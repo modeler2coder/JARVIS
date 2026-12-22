@@ -1,1 +1,38 @@
-
+name: Build Jarvis
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller pillow
+      - name: Build Windows app
+        if: runner.os == 'Windows'
+        run: >
+          pyinstaller --onefile --windowed --name Jarvis --icon icon.png
+          --add-data "icon.png;." --collect-all faster_whisper
+          --collect-submodules pyttsx3 --hidden-import tts app.py
+      - name: Build Mac app
+        if: runner.os == 'macOS'
+        run: |
+          pyinstaller --windowed --name Jarvis --icon icon.png \
+            --add-data "icon.png:." --collect-all faster_whisper \
+            --collect-submodules pyttsx3 --hidden-import tts app.py
+          plutil -insert NSMicrophoneUsageDescription -string "Jarvis listens when you click Talk." dist/Jarvis.app/Contents/Info.plist
+          codesign --force --deep --sign - dist/Jarvis.app
+          cd dist && ditto -c -k --keepParent Jarvis.app Jarvis-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jarvis-${{ runner.os }}
+          path: |
+            dist/Jarvis.exe
+            dist/Jarvis-mac.zip
