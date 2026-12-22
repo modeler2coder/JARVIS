@@ -1,0 +1,6 @@
+edge-tts
+faster-whisper
+numpy
+pyttsx3
+sounddevice
+soundfile>=0.12
