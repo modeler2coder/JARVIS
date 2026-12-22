@@ -1,6 +1,0 @@
-anthropic
-faster-whisper
-numpy
-pyttsx3
-sounddevice
-soundfile
